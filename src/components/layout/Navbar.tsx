@@ -16,14 +16,14 @@ import { useLanguage } from '@/lib/context/LanguageContext';
 import { useAuth } from '@/lib/context/AuthContext';
 
 const navigation = [
-  { href: '/', en: 'Home', ar: 'الرئيسية' },
-  { href: '/exporters', en: 'Directory', ar: 'دليل المصدرين' },
-  { href: '/products', en: 'Products', ar: 'المنتجات' },
-  { href: '/market', en: 'Market boards', ar: 'بورصة التوريدات' },
-  { href: '/rfqs', en: 'Importer desk', ar: 'مكتب المستورد' },
-  { href: '/dashboard/exporter', en: 'Exporter desk', ar: 'مكتب المصدر' },
-  { href: '/media', en: 'Media', ar: 'الإعلام' },
-  { href: '/admin', en: 'Governance', ar: 'الرقابة' },
+  { href: '/', en: 'Home', ar: 'الرئيسية', targetId: 'nav-home' },
+  { href: '/exporters', en: 'Directory', ar: 'دليل المصدرين', targetId: 'nav-exporters' },
+  { href: '/products', en: 'Products', ar: 'المنتجات', targetId: 'nav-products' },
+  { href: '/market', en: 'Market boards', ar: 'بورصة التوريدات', targetId: 'nav-market' },
+  { href: '/rfqs', en: 'Importer desk', ar: 'مكتب المستورد', targetId: 'nav-rfqs' },
+  { href: '/dashboard/exporter', en: 'Exporter desk', ar: 'مكتب المصدر', targetId: 'nav-exporter-desk' },
+  { href: '/media', en: 'Media', ar: 'الإعلام', targetId: 'nav-media' },
+  { href: '/admin', en: 'Governance', ar: 'الرقابة', targetId: 'nav-admin' },
 ];
 
 const focusStyle = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b452f]';
@@ -60,6 +60,7 @@ export default function Navbar() {
       <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 2xl:px-10">
         <div className="flex h-20 items-center justify-between gap-5">
           <Link
+            id="nav-brand"
             href="/"
             onClick={() => setMenuOpen(false)}
             className={`flex shrink-0 items-center gap-3 text-[#202522] ${focusStyle}`}
@@ -79,10 +80,11 @@ export default function Navbar() {
           </Link>
 
           <nav aria-label={isArabic ? 'التنقل الرئيسي' : 'Primary navigation'} className="hidden min-w-0 items-center gap-4 min-[1800px]:flex">
-            {navigation.map(({ href, en, ar }) => {
+            {navigation.map(({ href, en, ar, targetId }) => {
               const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
               return (
                 <Link
+                  id={targetId}
                   key={href}
                   href={href}
                   aria-current={active ? 'page' : undefined}
@@ -99,7 +101,9 @@ export default function Navbar() {
           </nav>
 
           <div className="hidden shrink-0 items-center gap-2 min-[1800px]:flex">
+
             <Link
+              id="nav-welcome-story"
               href="/welcome"
               className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded border border-[#b9aa95] px-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[#9b452f] transition-colors hover:border-[#9b452f] ${focusStyle}`}
             >

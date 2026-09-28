@@ -32,6 +32,10 @@ export default function AdminLoginPage() {
       if (authError) {
         // Fallback: Check if this is the admin demo email
         if (email === 'admin@openmarket365.com' && (password === 'admin123' || password === 'admin')) {
+          try {
+            sessionStorage.setItem('om365_autotour_pending', 'ADMIN');
+            sessionStorage.removeItem('om365_autotour_shown_ADMIN');
+          } catch (e) {}
           switchAccount('ADMIN');
           addToast('success', 'Authenticated as System Administrator');
           router.push('/admin');
@@ -49,6 +53,10 @@ export default function AdminLoginPage() {
           .single();
 
         if (profile && profile.user_role === 'ADMIN') {
+          try {
+            sessionStorage.setItem('om365_autotour_pending', 'ADMIN');
+            sessionStorage.removeItem('om365_autotour_shown_ADMIN');
+          } catch (e) {}
           switchAccount('ADMIN');
           addToast('success', 'Admin session verified');
           router.push('/admin');
@@ -67,6 +75,10 @@ export default function AdminLoginPage() {
   };
 
   const handleOneClickAdmin = () => {
+    try {
+      sessionStorage.setItem('om365_autotour_pending', 'ADMIN');
+      sessionStorage.removeItem('om365_autotour_shown_ADMIN');
+    } catch (e) {}
     switchAccount('ADMIN');
     addToast('success', 'Logged in as System Administrator');
     router.push('/admin');

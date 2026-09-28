@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/lib/context/LanguageContext';
 import { useAuth, UserRoleType } from '@/lib/context/AuthContext';
+import { useOnboarding } from '@/lib/context/OnboardingContext';
 import { 
   ArrowRight, 
   ArrowLeft, 
@@ -14,7 +15,8 @@ import {
   Globe, 
   Sparkles, 
   Eye, 
-  Check
+  Check,
+  Compass
 } from 'lucide-react';
 
 interface BrandIntroPagesProps {
@@ -28,6 +30,7 @@ export default function BrandIntroPages({
 }: BrandIntroPagesProps) {
   const { language, direction } = useLanguage();
   const { loginAs } = useAuth();
+  const { startTour } = useOnboarding();
   const router = useRouter();
 
   const [currentPage, setCurrentPage] = useState(0);
@@ -53,6 +56,19 @@ export default function BrandIntroPages({
     }
     loginAs(role);
     router.push(redirectPath);
+  };
+
+  const handleTourRole = (role: UserRoleType, redirectPath: string) => {
+    try {
+      sessionStorage.setItem('om365_brand_intro_dismissed', 'true');
+    } catch (e) {
+      // ignore
+    }
+    loginAs(role);
+    router.push(redirectPath);
+    setTimeout(() => {
+      startTour(role as any, 0);
+    }, 450);
   };
 
   const ArrowNext = direction === 'rtl' ? ArrowLeft : ArrowRight;
@@ -284,13 +300,23 @@ export default function BrandIntroPages({
                   </div>
                 </div>
 
-                <button
-                  onClick={() => handleSelectRole('ADMIN', '/admin')}
-                  className="w-full mt-6 py-3 bg-[#202522] hover:bg-[#323934] text-[#eee8dc] rounded text-xs font-mono font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-sm"
-                >
-                  <span>{language === 'ar' ? 'دخول كمسؤول رقابة' : 'ENTER AS ADMIN'}</span>
-                  <ArrowNext className="w-4 h-4" />
-                </button>
+                <div className="mt-6 flex items-center gap-2">
+                  <button
+                    onClick={() => handleSelectRole('ADMIN', '/admin')}
+                    className="flex-1 py-3 bg-[#202522] hover:bg-[#323934] text-[#eee8dc] rounded text-xs font-mono font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    <span>{language === 'ar' ? 'دخول كمسؤول رقابة' : 'ENTER AS ADMIN'}</span>
+                    <ArrowNext className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleTourRole('ADMIN', '/admin')}
+                    className="px-3.5 py-3 rounded border border-[#9b452f]/40 bg-[#9b452f]/10 hover:bg-[#9b452f] text-[#9b452f] hover:text-white transition-all flex items-center gap-1.5 text-xs font-mono font-bold"
+                    title={language === 'ar' ? 'جولة تفاعلية في لوحة الرقابة' : 'Interactive Tour'}
+                  >
+                    <Compass className="w-4 h-4 text-[#c38b40] group-hover:rotate-45" />
+                    <span className="hidden sm:inline">{language === 'ar' ? 'جولة' : 'Tour'}</span>
+                  </button>
+                </div>
               </div>
 
               {/* 2. Importer */}
@@ -320,13 +346,23 @@ export default function BrandIntroPages({
                   </div>
                 </div>
 
-                <button
-                  onClick={() => handleSelectRole('IMPORTER', '/rfqs')}
-                  className="w-full mt-6 py-3 bg-[#596348] hover:bg-[#434b36] text-[#eee8dc] rounded text-xs font-mono font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-sm"
-                >
-                  <span>{language === 'ar' ? 'دخول كمستورد دولي' : 'ENTER AS IMPORTER'}</span>
-                  <ArrowNext className="w-4 h-4" />
-                </button>
+                <div className="mt-6 flex items-center gap-2">
+                  <button
+                    onClick={() => handleSelectRole('IMPORTER', '/importer')}
+                    className="flex-1 py-3 bg-[#596348] hover:bg-[#434b36] text-[#eee8dc] rounded text-xs font-mono font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    <span>{language === 'ar' ? 'دخول كمستورد دولي' : 'ENTER AS IMPORTER'}</span>
+                    <ArrowNext className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleTourRole('IMPORTER', '/importer')}
+                    className="px-3.5 py-3 rounded border border-[#596348]/40 bg-[#596348]/10 hover:bg-[#596348] text-[#596348] hover:text-white transition-all flex items-center gap-1.5 text-xs font-mono font-bold"
+                    title={language === 'ar' ? 'جولة تفاعلية في بوابة المستورد' : 'Interactive Tour'}
+                  >
+                    <Compass className="w-4 h-4 text-[#c38b40] group-hover:rotate-45" />
+                    <span className="hidden sm:inline">{language === 'ar' ? 'جولة' : 'Tour'}</span>
+                  </button>
+                </div>
               </div>
 
               {/* 3. Exporter */}
@@ -356,13 +392,23 @@ export default function BrandIntroPages({
                   </div>
                 </div>
 
-                <button
-                  onClick={() => handleSelectRole('EXPORTER', '/dashboard/exporter')}
-                  className="w-full mt-6 py-3 bg-[#202522] hover:bg-[#323934] text-[#eee8dc] rounded text-xs font-mono font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-sm"
-                >
-                  <span>{language === 'ar' ? 'دخول كمصدر مصري' : 'ENTER AS EXPORTER'}</span>
-                  <ArrowNext className="w-4 h-4" />
-                </button>
+                <div className="mt-6 flex items-center gap-2">
+                  <button
+                    onClick={() => handleSelectRole('EXPORTER', '/exporter')}
+                    className="flex-1 py-3 bg-[#202522] hover:bg-[#323934] text-[#eee8dc] rounded text-xs font-mono font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    <span>{language === 'ar' ? 'دخول كمصدر مصري' : 'ENTER AS EXPORTER'}</span>
+                    <ArrowNext className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleTourRole('EXPORTER', '/exporter')}
+                    className="px-3.5 py-3 rounded border border-[#c38b40]/50 bg-[#c38b40]/15 hover:bg-[#c38b40] text-[#202522] hover:text-white transition-all flex items-center gap-1.5 text-xs font-mono font-bold"
+                    title={language === 'ar' ? 'جولة تفاعلية في بوابة المصدر' : 'Interactive Tour'}
+                  >
+                    <Compass className="w-4 h-4 text-[#9b452f] group-hover:text-white" />
+                    <span className="hidden sm:inline">{language === 'ar' ? 'جولة' : 'Tour'}</span>
+                  </button>
+                </div>
               </div>
             </div>
 

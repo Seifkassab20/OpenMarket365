@@ -16,6 +16,8 @@ import {
   PlusCircle,
 } from 'lucide-react';
 
+import FeatureHelpIcon from '@/components/onboarding/FeatureHelpIcon';
+
 interface ImporterSidebarProps {
   isMobileOpen: boolean;
   setIsMobileOpen: (open: boolean) => void;
@@ -30,6 +32,7 @@ interface NavItem {
   href: string;
   icon: React.ReactNode;
   badge?: string | number;
+  targetId: string;
 }
 
 interface NavSection {
@@ -59,6 +62,7 @@ export default function ImporterSidebar({
           labelAr: 'لوحة المشتريات',
           href: '/importer',
           icon: <LayoutDashboard className="w-4 h-4" />,
+          targetId: 'importer-nav-desk',
         },
       ],
     },
@@ -72,12 +76,14 @@ export default function ImporterSidebar({
           href: '/importer/rfqs',
           icon: <FileSpreadsheet className="w-4 h-4" />,
           badge: '4',
+          targetId: 'importer-nav-rfqs',
         },
         {
           labelEn: 'Post New RFQ Demand',
           labelAr: 'طرح طلب توريد جديد',
           href: '/importer/new-rfq',
           icon: <PlusCircle className="w-4 h-4" />,
+          targetId: 'importer-nav-new-rfq',
         },
         {
           labelEn: 'Sealed Quotes Matrix',
@@ -85,6 +91,7 @@ export default function ImporterSidebar({
           href: '/importer/quotes',
           icon: <Scale className="w-4 h-4" />,
           badge: '14 Bids',
+          targetId: 'importer-nav-quotes',
         },
       ],
     },
@@ -97,6 +104,7 @@ export default function ImporterSidebar({
           labelAr: 'ملف المشتري والموانئ',
           href: '/importer/settings',
           icon: <Settings className="w-4 h-4" />,
+          targetId: 'importer-nav-settings',
         },
       ],
     },
@@ -126,6 +134,7 @@ export default function ImporterSidebar({
       >
         {/* Brand & Importer Badge Header */}
         <div
+          id="importer-brand-badge"
           className={`flex h-16 items-center border-b border-[#363e39] ${
             isCollapsed ? 'justify-center' : 'px-4'
           }`}
@@ -192,51 +201,57 @@ export default function ImporterSidebar({
                 const isActive =
                   pathname === item.href ||
                   (item.href !== '/importer' && pathname.startsWith(item.href));
+                const currentLabel = language === 'ar' ? item.labelAr : item.labelEn;
 
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setIsMobileOpen(false)}
-                    className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-all ${
-                      isActive
-                        ? 'bg-[#9b452f] text-white font-bold shadow-sm'
-                        : 'text-[#c9bda8] hover:bg-[#2c332f] hover:text-[#eee8dc]'
-                    } ${isCollapsed ? 'justify-center px-0' : ''}`}
-                    title={isCollapsed ? (language === 'ar' ? item.labelAr : item.labelEn) : undefined}
-                  >
-                    <span className="shrink-0">{item.icon}</span>
+                  <div key={item.href} className="flex items-center gap-1 group">
+                    <Link
+                      id={item.targetId}
+                      href={item.href}
+                      onClick={() => setIsMobileOpen(false)}
+                      className={`flex-1 group/link relative flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-all ${
+                        isActive
+                          ? 'bg-[#9b452f] text-white font-bold shadow-sm'
+                          : 'text-[#c9bda8] hover:bg-[#2c332f] hover:text-[#eee8dc]'
+                      } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                      title={isCollapsed ? currentLabel : undefined}
+                    >
+                      <span className="shrink-0">{item.icon}</span>
 
+                      {!isCollapsed && (
+                        <span className="flex-1 truncate">{currentLabel}</span>
+                      )}
+
+                      {!isCollapsed && item.badge && (
+                        <span
+                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider shrink-0 ${
+                            isActive
+                              ? 'bg-white/20 text-white'
+                              : 'bg-[#363e39] text-[#c38b40]'
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+
+                      {/* Collapsed Tooltip */}
+                      {isCollapsed && (
+                        <div
+                          className={`absolute z-50 hidden rounded-md bg-[#202522] border border-[#363e39] px-2.5 py-1.5 text-xs text-[#eee8dc] whitespace-nowrap shadow-xl group-hover/link:block ${
+                            isRtl ? 'right-full mr-2' : 'left-full ml-2'
+                          }`}
+                        >
+                          {currentLabel}
+                          {item.badge && ` (${item.badge})`}
+                        </div>
+                      )}
+                    </Link>
+
+                    {/* Interactive Help Icon */}
                     {!isCollapsed && (
-                      <span className="flex-1 truncate">
-                        {language === 'ar' ? item.labelAr : item.labelEn}
-                      </span>
+                      <FeatureHelpIcon featureId={item.targetId} role="IMPORTER" />
                     )}
-
-                    {!isCollapsed && item.badge && (
-                      <span
-                        className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider shrink-0 ${
-                          isActive
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[#363e39] text-[#c38b40]'
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
-
-                    {/* Collapsed Tooltip */}
-                    {isCollapsed && (
-                      <div
-                        className={`absolute z-50 hidden rounded-md bg-[#202522] border border-[#363e39] px-2.5 py-1.5 text-xs text-[#eee8dc] whitespace-nowrap shadow-xl group-hover:block ${
-                          isRtl ? 'right-full mr-2' : 'left-full ml-2'
-                        }`}
-                      >
-                        {language === 'ar' ? item.labelAr : item.labelEn}
-                        {item.badge && ` (${item.badge})`}
-                      </div>
-                    )}
-                  </Link>
+                  </div>
                 );
               })}
             </div>
@@ -246,15 +261,13 @@ export default function ImporterSidebar({
         {/* Footer Quick Links */}
         <div className="p-3 border-t border-[#363e39] space-y-2">
           {!isCollapsed ? (
-            <>
-              <Link
-                href="/"
-                className="flex items-center gap-2 px-2 py-1 text-[11px] text-[#70695f] hover:text-[#eee8dc] transition-colors"
-              >
-                {isRtl ? <ArrowRight className="w-3 h-3" /> : <ArrowLeft className="w-3 h-3" />}
-                <span>{language === 'ar' ? 'العودة للمنصة العامة' : 'Return to Marketplace'}</span>
-              </Link>
-            </>
+            <Link
+              href="/"
+              className="flex items-center gap-2 px-2 py-1 text-[11px] text-[#70695f] hover:text-[#eee8dc] transition-colors"
+            >
+              {isRtl ? <ArrowRight className="w-3 h-3" /> : <ArrowLeft className="w-3 h-3" />}
+              <span>{language === 'ar' ? 'العودة للمنصة العامة' : 'Return to Marketplace'}</span>
+            </Link>
           ) : (
             <div className="flex flex-col items-center gap-2">
               <Link
