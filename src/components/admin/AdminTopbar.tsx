@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth, UserAccount } from '@/lib/context/AuthContext';
 import { useLanguage } from '@/lib/context/LanguageContext';
+import { useOnboarding } from '@/lib/context/OnboardingContext';
+import { Compass } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 
 interface AdminTopbarProps {
@@ -22,6 +24,7 @@ export default function AdminTopbar({
 }: AdminTopbarProps) {
   const router = useRouter();
   const { logout } = useAuth();
+  const { replayTour } = useOnboarding();
   const { language, direction, toggleLanguage } = useLanguage();
   const isRtl = direction === 'rtl';
 
@@ -110,8 +113,18 @@ export default function AdminTopbar({
         </form>
       </div>
 
-      {/* Right Area: Language Switcher, Notifications, Admin Profile */}
+      {/* Right Area: Tour Button, Language Switcher, Notifications, Admin Profile */}
       <div className="flex items-center gap-2.5 sm:gap-3">
+        {/* Interactive Tour Button */}
+        <button
+          onClick={() => replayTour('ADMIN')}
+          className="flex h-9 items-center gap-1.5 px-2.5 sm:px-3 rounded-lg border border-[#202522]/30 bg-[#202522]/10 text-xs font-mono font-bold text-[#202522] hover:bg-[#202522] hover:text-white transition-all shadow-xs group"
+          title={language === 'ar' ? 'تشغيل جولة الرقابة التفاعلية' : 'Take Governance Tour'}
+        >
+          <Compass className="w-3.5 h-3.5 text-[#c38b40] group-hover:rotate-45 transition-transform" />
+          <span className="hidden md:inline">{language === 'ar' ? 'جولة تفاعلية' : 'Take Tour'}</span>
+        </button>
+
         {/* Language Switcher Button */}
         <button
           onClick={toggleLanguage}

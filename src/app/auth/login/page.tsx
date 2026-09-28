@@ -34,11 +34,15 @@ export default function LoginPage() {
 
   const ArrowIcon = direction === 'rtl' ? ArrowLeft : ArrowRight;
 
-  // Direct login - still used for Visitor
+  // Direct login with automatic tour trigger
   const handleQuickLogin = (
     role: UserRoleType,
     redirectPath: string
   ) => {
+    try {
+      sessionStorage.setItem('om365_autotour_pending', role);
+      sessionStorage.removeItem(`om365_autotour_shown_${role}`);
+    } catch (e) {}
     loginAs(role);
     router.push(redirectPath);
   };
@@ -50,6 +54,11 @@ export default function LoginPage() {
     setErrorMsg(null);
 
     try {
+      try {
+        sessionStorage.setItem('om365_autotour_pending', selectedRoleForLogin);
+        sessionStorage.removeItem(`om365_autotour_shown_${selectedRoleForLogin}`);
+      } catch (e) {}
+
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -62,7 +71,7 @@ export default function LoginPage() {
         if (selectedRoleForLogin === 'ADMIN') {
           router.push('/admin');
         } else if (selectedRoleForLogin === 'EXPORTER') {
-          router.push('/dashboard/exporter');
+          router.push('/exporter');
         } else if (selectedRoleForLogin === 'IMPORTER') {
           router.push('/importer');
         } else {
@@ -74,7 +83,7 @@ export default function LoginPage() {
         if (selectedRoleForLogin === 'ADMIN') {
           router.push('/admin');
         } else if (selectedRoleForLogin === 'EXPORTER') {
-          router.push('/dashboard/exporter');
+          router.push('/exporter');
         } else if (selectedRoleForLogin === 'IMPORTER') {
           router.push('/importer');
         } else {
@@ -214,24 +223,32 @@ export default function LoginPage() {
 
             </div>
 
-            <div className="pt-6 mt-6 border-t border-[#b9aa95]">
+            <div className="pt-6 mt-6 border-t border-[#b9aa95] space-y-2">
 
               <button
+                onClick={() => handleQuickLogin('EXPORTER', '/exporter')}
+                className="w-full py-2.5 text-xs font-bold uppercase tracking-wider bg-[#9b452f] hover:bg-[#833824] text-white transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+              >
+                <span>
+                  {language === 'ar'
+                    ? 'دخول مباشر كمصدر (مع الجولة)'
+                    : 'Instant Login as Exporter'}
+                </span>
+
+                <ArrowIcon className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                type="button"
                 onClick={() =>
                   prefillCredentials(
                     'EXPORTER',
                     'export@nileagro-eg.com'
                   )
                 }
-                className="w-full py-2.5 text-xs font-bold uppercase tracking-wider bg-[#9b452f] hover:bg-[#833824] text-white transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                className="w-full text-center text-[10px] font-mono text-[#70695f] hover:text-[#202522] py-1 transition-colors"
               >
-                <span>
-                  {language === 'ar'
-                    ? 'الدخول كمصدر مصري'
-                    : 'Login as Exporter'}
-                </span>
-
-                <ArrowIcon className="w-3.5 h-3.5" />
+                {language === 'ar' ? 'تعديل البيانات المخصصة ←' : 'Customize Credentials →'}
               </button>
 
             </div>
@@ -297,24 +314,32 @@ export default function LoginPage() {
 
             </div>
 
-            <div className="pt-6 mt-6 border-t border-[#b9aa95]">
+            <div className="pt-6 mt-6 border-t border-[#b9aa95] space-y-2">
 
               <button
+                onClick={() => handleQuickLogin('IMPORTER', '/importer')}
+                className="w-full py-2.5 text-xs font-bold uppercase tracking-wider bg-[#596348] hover:bg-[#48503a] text-white transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+              >
+                <span>
+                  {language === 'ar'
+                    ? 'دخول مباشر كمستورد (مع الجولة)'
+                    : 'Instant Login as Importer'}
+                </span>
+
+                <ArrowIcon className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                type="button"
                 onClick={() =>
                   prefillCredentials(
                     'IMPORTER',
                     'procurement@eurofresh-logistics.de'
                   )
                 }
-                className="w-full py-2.5 text-xs font-bold uppercase tracking-wider bg-[#596348] hover:bg-[#48503a] text-white transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                className="w-full text-center text-[10px] font-mono text-[#70695f] hover:text-[#202522] py-1 transition-colors"
               >
-                <span>
-                  {language === 'ar'
-                    ? 'الدخول كمستورد دولي'
-                    : 'Login as Importer'}
-                </span>
-
-                <ArrowIcon className="w-3.5 h-3.5" />
+                {language === 'ar' ? 'تعديل البيانات المخصصة ←' : 'Customize Credentials →'}
               </button>
 
             </div>
@@ -375,24 +400,32 @@ export default function LoginPage() {
 
             </div>
 
-            <div className="pt-6 mt-6 border-t border-[#b9aa95]">
+            <div className="pt-6 mt-6 border-t border-[#b9aa95] space-y-2">
 
               <button
+                onClick={() => handleQuickLogin('ADMIN', '/admin')}
+                className="w-full py-2.5 text-xs font-bold uppercase tracking-wider bg-[#202522] hover:bg-[#151816] text-[#eee8dc] transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+              >
+                <span>
+                  {language === 'ar'
+                    ? 'دخول مباشر كمسؤول (مع الجولة)'
+                    : 'Instant Login as Admin'}
+                </span>
+
+                <ArrowIcon className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                type="button"
                 onClick={() =>
                   prefillCredentials(
                     'ADMIN',
                     'compliance@openmarket365.gov.eg'
                   )
                 }
-                className="w-full py-2.5 text-xs font-bold uppercase tracking-wider bg-[#9b452f] hover:bg-[#833824] text-white transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                className="w-full text-center text-[10px] font-mono text-[#70695f] hover:text-[#202522] py-1 transition-colors"
               >
-                <span>
-                  {language === 'ar'
-                    ? 'الدخول كمسؤول'
-                    : 'Login as Admin'}
-                </span>
-
-                <ArrowIcon className="w-3.5 h-3.5" />
+                {language === 'ar' ? 'تعديل البيانات المخصصة ←' : 'Customize Credentials →'}
               </button>
 
             </div>

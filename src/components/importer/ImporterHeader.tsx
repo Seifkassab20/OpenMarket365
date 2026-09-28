@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/lib/context/LanguageContext';
 import { useAuth } from '@/lib/context/AuthContext';
+import { useOnboarding } from '@/lib/context/OnboardingContext';
 import { importerService, ImporterNotification } from '@/lib/services/importerService';
 import {
   Globe,
@@ -19,6 +20,7 @@ import {
   ExternalLink,
   Layers,
   ArrowRight,
+  Compass,
 } from 'lucide-react';
 
 interface ImporterHeaderProps {
@@ -37,6 +39,7 @@ export default function ImporterHeader({
   const router = useRouter();
   const { language, direction, toggleLanguage } = useLanguage();
   const { currentUser, loginAs, logout } = useAuth();
+  const { replayTour } = useOnboarding();
   const isRtl = direction === 'rtl';
 
   const [profileOpen, setProfileOpen] = useState(false);
@@ -104,6 +107,16 @@ export default function ImporterHeader({
         >
           <span>{language === 'ar' ? '+ طلب توريد' : '+ Post RFQ'}</span>
         </Link>
+
+        {/* Interactive Tour Button */}
+        <button
+          onClick={() => replayTour('IMPORTER')}
+          className="flex h-9 items-center gap-1.5 px-2.5 sm:px-3 rounded-lg border border-[#596348]/40 bg-[#596348]/10 text-xs font-mono font-bold text-[#596348] hover:bg-[#596348] hover:text-white transition-all shadow-xs group"
+          title={language === 'ar' ? 'تشغيل جولة المشتريات التفاعلية' : 'Take Procurement Tour'}
+        >
+          <Compass className="w-3.5 h-3.5 text-[#c38b40] group-hover:rotate-45 transition-transform" />
+          <span className="hidden md:inline">{language === 'ar' ? 'جولة تفاعلية' : 'Take Tour'}</span>
+        </button>
 
         {/* Language Switcher */}
         <button

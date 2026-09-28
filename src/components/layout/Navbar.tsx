@@ -17,14 +17,14 @@ import { useAuth } from '@/lib/context/AuthContext';
 import { useEffect } from 'react';
 
 const allNavigation = [
-  { href: '/', en: 'Home', ar: 'الرئيسية', restricted: false },
-  { href: '/products', anchor: '/#products', en: 'Products', ar: 'المنتجات', restricted: false },
-  { href: '/exporters', anchor: '/#directory', en: 'Directory', ar: 'دليل المصدرين', restricted: false },
-  { href: '/market', en: 'Market boards', ar: 'بورصة التوريدات', restricted: true },
-  { href: '/rfqs', en: 'Importer desk', ar: 'مكتب المستورد', restricted: true },
-  { href: '/dashboard/exporter', en: 'Exporter desk', ar: 'مكتب المصدر', restricted: true },
-  { href: '/media', anchor: '/#media', en: 'Media', ar: 'الإعلام', restricted: false },
-  { href: '/admin', en: 'Governance', ar: 'الرقابة', restricted: true },
+  { href: '/', en: 'Home', ar: 'الرئيسية', restricted: false, targetId: 'nav-home' },
+  { href: '/products', anchor: '/#products', en: 'Products', ar: 'المنتجات', restricted: false, targetId: 'nav-products' },
+  { href: '/exporters', anchor: '/#directory', en: 'Directory', ar: 'دليل المصدرين', restricted: false, targetId: 'nav-exporters' },
+  { href: '/market', en: 'Market boards', ar: 'بورصة التوريدات', restricted: true, targetId: 'nav-market' },
+  { href: '/rfqs', en: 'Importer desk', ar: 'مكتب المستورد', restricted: true, targetId: 'nav-rfqs' },
+  { href: '/dashboard/exporter', en: 'Exporter desk', ar: 'مكتب المصدر', restricted: true, targetId: 'nav-exporter-desk' },
+  { href: '/media', anchor: '/#media', en: 'Media', ar: 'الإعلام', restricted: false, targetId: 'nav-media' },
+  { href: '/admin', en: 'Governance', ar: 'الرقابة', restricted: true, targetId: 'nav-admin' },
 ];
 
 const focusStyle = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b452f]';
@@ -77,7 +77,8 @@ export default function Navbar() {
       href: isVisitor && item.anchor ? item.anchor : item.href,
       originalHref: item.href,
       en: item.en,
-      ar: item.ar
+      ar: item.ar,
+      targetId: item.targetId,
     }));
 
   // Exclude Navbar from all admin, exporter, and importer portal routes so they have dedicated shells
@@ -106,6 +107,7 @@ export default function Navbar() {
       <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 2xl:px-10">
         <div className="flex h-20 items-center justify-between gap-5">
           <Link
+            id="nav-brand"
             href="/"
             onClick={() => setMenuOpen(false)}
             className={`flex shrink-0 items-center gap-3 text-[#202522] ${focusStyle}`}
@@ -125,7 +127,7 @@ export default function Navbar() {
           </Link>
 
           <nav aria-label={isArabic ? 'التنقل الرئيسي' : 'Primary navigation'} className="hidden min-w-0 items-center gap-4 min-[1800px]:flex">
-            {navigation.map(({ href, originalHref, en, ar }) => {
+            {navigation.map(({ href, originalHref, en, ar, targetId }) => {
               let active = false;
               if (isVisitor && pathname === '/') {
                 if (!activeSection && href === '/') active = true;
@@ -136,6 +138,7 @@ export default function Navbar() {
 
               return (
                 <Link
+                  id={targetId}
                   key={href}
                   href={href}
                   aria-current={active ? 'page' : undefined}
@@ -152,7 +155,9 @@ export default function Navbar() {
           </nav>
 
           <div className="hidden shrink-0 items-center gap-2 min-[1800px]:flex">
+
             <Link
+              id="nav-welcome-story"
               href={isVisitor ? "/#story" : "/welcome"}
               className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded border border-[#b9aa95] px-3 text-[10px] font-bold uppercase tracking-[0.08em] transition-colors ${focusStyle} ${
                 activeSection === 'story'

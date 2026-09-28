@@ -2,7 +2,10 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { LanguageProvider } from '@/lib/context/LanguageContext';
 import { AuthProvider } from '@/lib/context/AuthContext';
+import { OnboardingProvider } from '@/lib/context/OnboardingContext';
 import LayoutShell from '@/components/layout/LayoutShell';
+import OnboardingOverlay from '@/components/onboarding/OnboardingOverlay';
+import FeatureHelpModal from '@/components/onboarding/FeatureHelpModal';
 
 export const metadata: Metadata = {
   title: 'Market 365 | Egypt export gateway',
@@ -32,9 +35,13 @@ export default function RootLayout({
       <body className="bg-[#eee8dc] text-[#202522] min-h-screen font-sans antialiased selection:bg-[#9b452f] selection:text-white grain">
         <LanguageProvider>
           <AuthProvider>
-            <LayoutShell>
-              {children}
-            </LayoutShell>
+            <OnboardingProvider>
+              <LayoutShell>
+                {children}
+              </LayoutShell>
+              <OnboardingOverlay />
+              <FeatureHelpModal />
+            </OnboardingProvider>
           </AuthProvider>
         </LanguageProvider>
       </body>

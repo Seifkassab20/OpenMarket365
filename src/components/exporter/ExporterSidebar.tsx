@@ -24,6 +24,8 @@ import {
   ExternalLink,
 } from 'lucide-react';
 
+import FeatureHelpIcon from '@/components/onboarding/FeatureHelpIcon';
+
 interface ExporterSidebarProps {
   isMobileOpen: boolean;
   setIsMobileOpen: (open: boolean) => void;
@@ -39,6 +41,7 @@ interface NavItem {
   href: string;
   icon: React.ReactNode;
   badge?: string | number;
+  targetId: string;
 }
 
 interface NavSection {
@@ -69,6 +72,7 @@ export default function ExporterSidebar({
           labelAr: 'نظرة عامة',
           href: '/exporter',
           icon: <LayoutDashboard className="w-4 h-4" />,
+          targetId: 'exporter-nav-overview',
         },
       ],
     },
@@ -81,12 +85,14 @@ export default function ExporterSidebar({
           labelAr: 'ملف الشركة والمعرض',
           href: '/exporter/showroom',
           icon: <Building2 className="w-4 h-4" />,
+          targetId: 'exporter-nav-showroom',
         },
         {
           labelEn: 'Products Catalog',
           labelAr: 'كتالوج المنتجات',
           href: '/exporter/products',
           icon: <Package className="w-4 h-4" />,
+          targetId: 'exporter-nav-products',
         },
         {
           labelEn: 'Certificates Vault',
@@ -94,12 +100,14 @@ export default function ExporterSidebar({
           href: '/exporter/certificates',
           icon: <FileCheck2 className="w-4 h-4" />,
           badge: '4',
+          targetId: 'exporter-nav-certificates',
         },
         {
           labelEn: 'Media Showcase',
           labelAr: 'المعرض المرئي (فيديو 4K)',
           href: '/exporter/media',
           icon: <Tv className="w-4 h-4" />,
+          targetId: 'exporter-nav-media',
         },
       ],
     },
@@ -113,12 +121,14 @@ export default function ExporterSidebar({
           href: '/exporter/rfqs',
           icon: <FileSpreadsheet className="w-4 h-4" />,
           badge: '3 New',
+          targetId: 'exporter-nav-rfqs',
         },
         {
           labelEn: 'My Commercial Quotes',
           labelAr: 'عروض الأسعار المقدمة',
           href: '/exporter/quotes',
           icon: <Send className="w-4 h-4" />,
+          targetId: 'exporter-nav-quotes',
         },
         {
           labelEn: 'Secondary Trade Boards',
@@ -126,6 +136,7 @@ export default function ExporterSidebar({
           href: '/exporter/trade-boards',
           icon: <Boxes className="w-4 h-4" />,
           badge: 'Spot Deals',
+          targetId: 'exporter-nav-trade-boards',
         },
       ],
     },
@@ -138,6 +149,7 @@ export default function ExporterSidebar({
           labelAr: 'إحصائيات المشاهدات والطلبات',
           href: '/exporter/analytics',
           icon: <BarChart3 className="w-4 h-4" />,
+          targetId: 'exporter-nav-analytics',
         },
       ],
     },
@@ -150,6 +162,7 @@ export default function ExporterSidebar({
           labelAr: 'باقتي وحصص الاستخدام',
           href: '/exporter/subscription',
           icon: <CreditCard className="w-4 h-4" />,
+          targetId: 'exporter-nav-subscription',
         },
       ],
     },
@@ -162,6 +175,7 @@ export default function ExporterSidebar({
           labelAr: 'الحساب وإعدادات الأمان',
           href: '/exporter/settings',
           icon: <User className="w-4 h-4" />,
+          targetId: 'exporter-nav-settings',
         },
       ],
     },
@@ -190,7 +204,7 @@ export default function ExporterSidebar({
         } ${isCollapsed ? 'w-20' : 'w-64'}`}
       >
         {/* Brand & Exporter Badge Header */}
-        <div className="flex h-16 items-center justify-between px-4 border-b border-[#363e39]">
+        <div id="exporter-brand-badge" className="flex h-16 items-center justify-between px-4 border-b border-[#363e39]">
           <Link
             href="/exporter"
             className="flex items-center gap-3 overflow-hidden text-decoration-none"
@@ -255,37 +269,44 @@ export default function ExporterSidebar({
                 const currentLabel = language === 'ar' ? item.labelAr : item.labelEn;
 
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setIsMobileOpen(false)}
-                    title={isCollapsed ? currentLabel : undefined}
-                    className={`flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-all group ${
-                      isActive
-                        ? 'bg-[#eee8dc] text-[#9b452f] font-bold shadow-sm'
-                        : 'text-[#b9aa95] hover:bg-[#2c332f] hover:text-[#eee8dc]'
-                    } ${isCollapsed ? 'justify-center px-2' : ''}`}
-                  >
-                    <span
-                      className={`shrink-0 transition-colors ${
+                  <div key={item.href} className="flex items-center gap-1 group">
+                    <Link
+                      id={item.targetId}
+                      href={item.href}
+                      onClick={() => setIsMobileOpen(false)}
+                      title={isCollapsed ? currentLabel : undefined}
+                      className={`flex-1 flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-all ${
                         isActive
-                          ? 'text-[#9b452f]'
-                          : 'text-[#b9aa95] group-hover:text-[#eee8dc]'
-                      }`}
+                          ? 'bg-[#eee8dc] text-[#9b452f] font-bold shadow-sm'
+                          : 'text-[#b9aa95] hover:bg-[#2c332f] hover:text-[#eee8dc]'
+                      } ${isCollapsed ? 'justify-center px-2' : ''}`}
                     >
-                      {item.icon}
-                    </span>
-
-                    {!isCollapsed && (
-                      <span className="flex-1 truncate">{currentLabel}</span>
-                    )}
-
-                    {!isCollapsed && item.badge && (
-                      <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#9b452f] px-1.5 text-[9px] font-bold text-white">
-                        {item.badge}
+                      <span
+                        className={`shrink-0 transition-colors ${
+                          isActive
+                            ? 'text-[#9b452f]'
+                            : 'text-[#b9aa95] group-hover:text-[#eee8dc]'
+                        }`}
+                      >
+                        {item.icon}
                       </span>
+
+                      {!isCollapsed && (
+                        <span className="flex-1 truncate">{currentLabel}</span>
+                      )}
+
+                      {!isCollapsed && item.badge && (
+                        <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#9b452f] px-1.5 text-[9px] font-bold text-white">
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+
+                    {/* Interactive Help Icon explaining the tab */}
+                    {!isCollapsed && (
+                      <FeatureHelpIcon featureId={item.targetId} role="EXPORTER" />
                     )}
-                  </Link>
+                  </div>
                 );
               })}
             </div>
@@ -294,6 +315,7 @@ export default function ExporterSidebar({
 
         {/* Footer Area with Portal & Public Showroom Links */}
         <div className="border-t border-[#363e39] p-3 space-y-1.5">
+
           <Link
             href="/exporters/nile-agro-export"
             target="_blank"

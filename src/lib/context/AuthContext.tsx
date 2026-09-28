@@ -89,6 +89,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setCurrentUser(account);
     try {
       localStorage.setItem('om365_user_role', role);
+      if (role !== 'VISITOR') {
+        sessionStorage.setItem('om365_autotour_pending', role);
+        sessionStorage.removeItem(`om365_autotour_shown_${role}`);
+      }
     } catch (e) {
       // localStorage fallback
     }
@@ -102,6 +106,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setCurrentUser(DEMO_ACCOUNTS.VISITOR);
     try {
       localStorage.removeItem('om365_user_role');
+      sessionStorage.removeItem('om365_autotour_pending');
+      sessionStorage.removeItem('om365_autotour_shown_EXPORTER');
+      sessionStorage.removeItem('om365_autotour_shown_IMPORTER');
+      sessionStorage.removeItem('om365_autotour_shown_ADMIN');
     } catch (e) {
       // localStorage fallback
     }

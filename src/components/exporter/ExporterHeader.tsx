@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/lib/context/LanguageContext';
 import { useAuth } from '@/lib/context/AuthContext';
+import { useOnboarding } from '@/lib/context/OnboardingContext';
 import {
   Globe,
   Bell,
@@ -17,6 +18,7 @@ import {
   Menu,
   CheckCircle2,
   AlertTriangle,
+  Compass,
 } from 'lucide-react';
 
 interface ExporterHeaderProps {
@@ -37,6 +39,7 @@ export default function ExporterHeader({
   const router = useRouter();
   const { language, direction, toggleLanguage } = useLanguage();
   const { currentUser, logout } = useAuth();
+  const { replayTour } = useOnboarding();
   const isRtl = direction === 'rtl';
 
   const [profileOpen, setProfileOpen] = useState(false);
@@ -138,8 +141,18 @@ export default function ExporterHeader({
         </div>
       </div>
 
-      {/* Right: Language, Notifications & Exporter Profile */}
+      {/* Right: Tour, Language, Notifications & Exporter Profile */}
       <div className="flex items-center gap-2 sm:gap-3">
+        {/* Interactive Tour Button */}
+        <button
+          onClick={() => replayTour('EXPORTER')}
+          className="flex h-9 items-center gap-1.5 px-2.5 sm:px-3 rounded-lg border border-[#9b452f]/40 bg-[#9b452f]/10 text-xs font-mono font-bold text-[#9b452f] hover:bg-[#9b452f] hover:text-white transition-all shadow-xs group"
+          title={language === 'ar' ? 'تشغيل الجولة الإرشادية التفاعلية' : 'Take Interactive Tour'}
+        >
+          <Compass className="w-3.5 h-3.5 text-[#c38b40] group-hover:rotate-45 transition-transform" />
+          <span className="hidden md:inline">{language === 'ar' ? 'جولة تفاعلية' : 'Take Tour'}</span>
+        </button>
+
         {/* Language Switcher */}
         <button
           onClick={toggleLanguage}
